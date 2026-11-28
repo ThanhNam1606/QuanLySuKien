@@ -23,6 +23,24 @@ export interface Category {
   active: boolean;
 }
 
+/** Khoa/viện của sinh viên. code là mã viết tắt, ví dụ CNTT. */
+export interface Faculty {
+  id: string;
+  name: string;
+  code: string;
+  active: boolean;
+}
+
+/** Loại đơn vị tổ chức sự kiện: CLB, Đoàn, Hội, Khoa/Viện hoặc đơn vị khác. */
+export type OrgType = 'club' | 'union' | 'association' | 'faculty' | 'other';
+
+export interface Organization {
+  id: string;
+  name: string;
+  type: OrgType;
+  active: boolean;
+}
+
 export type EventStatus =
   | 'draft'
   | 'pending'

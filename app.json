@@ -21,9 +21,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "permissions": [
-        "CAMERA"
-      ],
+      "permissions": ["CAMERA"],
       "predictiveBackGestureEnabled": false,
       "package": "com.eventapp.quanlysukien"
     },
@@ -53,7 +51,6 @@
         "expo-image-picker",
         {
           "photosPermission": "Ứng dụng cần truy cập thư viện ảnh để bạn chọn ảnh bìa cho sự kiện.",
-          "cameraPermission": false,
           "microphonePermission": false
         }
       ],

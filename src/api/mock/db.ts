@@ -5,6 +5,8 @@ import {
   Category,
   EventItem,
   EventStatus,
+  Faculty,
+  Organization,
   Registration,
   Report,
   User,
@@ -68,6 +70,24 @@ export const db = {
     { id: 'c5', name: 'Nghệ thuật', icon: '🎨', description: 'Triển lãm, workshop sáng tạo', active: true },
     { id: 'c6', name: 'Ẩm thực', icon: '🍜', description: 'Lễ hội ẩm thực (đang tạm tắt)', active: false },
   ] as Category[],
+
+  faculties: [
+    { id: 'f1', name: 'Công nghệ thông tin', code: 'CNTT', active: true },
+    { id: 'f2', name: 'Quản trị kinh doanh', code: 'QTKD', active: true },
+    { id: 'f3', name: 'Kinh tế - Tài chính', code: 'KTTC', active: true },
+    { id: 'f4', name: 'Ngôn ngữ', code: 'NN', active: true },
+    { id: 'f5', name: 'Thiết kế mỹ thuật', code: 'TKMT', active: true },
+  ] as Faculty[],
+
+  organizations: [
+    { id: 'o1', name: 'Đoàn Thanh niên', type: 'union', active: true },
+    { id: 'o2', name: 'Hội Sinh viên', type: 'association', active: true },
+    { id: 'o3', name: 'CLB Lập trình', type: 'club', active: true },
+    { id: 'o4', name: 'CLB Âm nhạc', type: 'club', active: true },
+    { id: 'o5', name: 'CLB Tiếng Anh', type: 'club', active: true },
+    { id: 'o6', name: 'Khoa Công nghệ thông tin', type: 'faculty', active: true },
+    { id: 'o7', name: 'Phòng Công tác sinh viên', type: 'other', active: true },
+  ] as Organization[],
 
   events: [
     {
