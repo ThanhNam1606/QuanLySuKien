@@ -504,6 +504,99 @@ add('DELETE', '/admin/categories/:id', ['admin'], ({ params }) => {
   return { message: 'Đã xóa' };
 });
 
+// ---------- Khoa và Đơn vị tổ chức: Admin quản lý, mọi người dùng chỉ đọc danh sách đang bật ----------
+
+const ORG_TYPES = ['club', 'union', 'association', 'faculty', 'other'];
+const sameName = (a: string, b: string) => normalize(a.trim()) === normalize(b.trim());
+/** Số hồ sơ sinh viên đang dùng khoa này (trường facultyId sẽ có khi làm hồ sơ sinh viên). */
+const facultyUsage = (id: string) => (db.users as any[]).filter((u) => u.facultyId === id).length;
+/** Số sự kiện đang do đơn vị này tổ chức (trường organizationId sẽ có khi sự kiện chọn đơn vị). */
+const orgUsage = (id: string) => (db.events as any[]).filter((e) => e.organizationId === id).length;
+
+add('GET', '/faculties', 'public', () => db.faculties.filter((f) => f.active));
+add('GET', '/organizations', 'public', () => db.organizations.filter((o) => o.active));
+
+add('GET', '/admin/faculties', ['admin'], () => db.faculties.map((f) => ({ ...f, usage: facultyUsage(f.id) })));
+
+add('POST', '/admin/faculties', ['admin'], ({ body }) => {
+  const name = String(body.name ?? '').trim();
+  const code = String(body.code ?? '').trim().toUpperCase();
+  if (!name) throw bad('Vui lòng nhập tên khoa');
+  if (db.faculties.some((f) => sameName(f.name, name))) throw new HttpError(409, 'Tên khoa đã tồn tại');
+  if (code && db.faculties.some((f) => f.code === code)) throw new HttpError(409, 'Mã khoa đã tồn tại');
+  const f = { id: uid('f'), name, code, active: true };
+  db.faculties.push(f);
+  log(`Admin thêm khoa "${f.name}"`);
+  return f;
+});
+
+add('PUT', '/admin/faculties/:id', ['admin'], ({ params, body }) => {
+  const f = db.faculties.find((x) => x.id === params.id);
+  if (!f) throw notFound('Không tìm thấy khoa');
+  if (body.name !== undefined) {
+    const name = String(body.name).trim();
+    if (!name) throw bad('Tên khoa không được để trống');
+    if (db.faculties.some((x) => x.id !== f.id && sameName(x.name, name))) throw new HttpError(409, 'Tên khoa đã tồn tại');
+    f.name = name;
+  }
+  if (body.code !== undefined) {
+    const code = String(body.code).trim().toUpperCase();
+    if (code && db.faculties.some((x) => x.id !== f.id && x.code === code)) throw new HttpError(409, 'Mã khoa đã tồn tại');
+    f.code = code;
+  }
+  if (body.active !== undefined) f.active = !!body.active;
+  return f;
+});
+
+add('DELETE', '/admin/faculties/:id', ['admin'], ({ params }) => {
+  const f = db.faculties.find((x) => x.id === params.id);
+  if (!f) throw notFound('Không tìm thấy khoa');
+  if (facultyUsage(f.id) > 0) throw bad('Khoa đang có sinh viên, không thể xóa. Bạn có thể tắt khoa thay vì xóa.');
+  db.faculties = db.faculties.filter((x) => x.id !== f.id);
+  log(`Admin xóa khoa "${f.name}"`);
+  return { message: 'Đã xóa' };
+});
+
+add('GET', '/admin/organizations', ['admin'], () => db.organizations.map((o) => ({ ...o, usage: orgUsage(o.id) })));
+
+add('POST', '/admin/organizations', ['admin'], ({ body }) => {
+  const name = String(body.name ?? '').trim();
+  const type = String(body.type ?? 'club');
+  if (!name) throw bad('Vui lòng nhập tên đơn vị');
+  if (!ORG_TYPES.includes(type)) throw bad('Loại đơn vị không hợp lệ');
+  if (db.organizations.some((o) => sameName(o.name, name))) throw new HttpError(409, 'Tên đơn vị đã tồn tại');
+  const o = { id: uid('o'), name, type: type as any, active: true };
+  db.organizations.push(o);
+  log(`Admin thêm đơn vị tổ chức "${o.name}"`);
+  return o;
+});
+
+add('PUT', '/admin/organizations/:id', ['admin'], ({ params, body }) => {
+  const o = db.organizations.find((x) => x.id === params.id);
+  if (!o) throw notFound('Không tìm thấy đơn vị');
+  if (body.name !== undefined) {
+    const name = String(body.name).trim();
+    if (!name) throw bad('Tên đơn vị không được để trống');
+    if (db.organizations.some((x) => x.id !== o.id && sameName(x.name, name))) throw new HttpError(409, 'Tên đơn vị đã tồn tại');
+    o.name = name;
+  }
+  if (body.type !== undefined) {
+    if (!ORG_TYPES.includes(String(body.type))) throw bad('Loại đơn vị không hợp lệ');
+    o.type = body.type;
+  }
+  if (body.active !== undefined) o.active = !!body.active;
+  return o;
+});
+
+add('DELETE', '/admin/organizations/:id', ['admin'], ({ params }) => {
+  const o = db.organizations.find((x) => x.id === params.id);
+  if (!o) throw notFound('Không tìm thấy đơn vị');
+  if (orgUsage(o.id) > 0) throw bad('Đơn vị đang có sự kiện, không thể xóa. Bạn có thể tắt đơn vị thay vì xóa.');
+  db.organizations = db.organizations.filter((x) => x.id !== o.id);
+  log(`Admin xóa đơn vị tổ chức "${o.name}"`);
+  return { message: 'Đã xóa' };
+});
+
 add('GET', '/admin/users', ['admin'], ({ query }) => {
   let list = db.users.map(publicUser);
   if (query.q) {

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
-import { AppText as Text } from '@/components/AppText';
 import { useRouter } from 'expo-router';
+import { AppText as Text } from '@/components/AppText';
 import { Button, Card, Page } from '@/components/ui';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/store/authStore';
@@ -8,6 +8,8 @@ import { confirmAction } from '@/utils/dialog';
 
 const ITEMS = [
   { icon: '🏷️', title: 'Danh mục sự kiện', desc: 'Thêm, đổi tên, bật/tắt, xóa danh mục', href: '/admin/categories' },
+  { icon: '🎓', title: 'Khoa', desc: 'Quản lý danh sách khoa để sinh viên chọn khi cập nhật hồ sơ', href: '/admin/faculties' },
+  { icon: '🏛️', title: 'Đơn vị tổ chức', desc: 'CLB, Đoàn, Hội, khoa... để Ban tổ chức chọn khi tạo sự kiện', href: '/admin/organizations' },
   { icon: '📣', title: 'Thông báo hệ thống', desc: 'Gửi thông báo tới người dùng và xem lịch sử gửi', href: '/admin/broadcast' },
   { icon: '👤', title: 'Tài khoản của tôi', desc: 'Thông tin cá nhân và đổi mật khẩu', href: '/admin/profile' },
 ];

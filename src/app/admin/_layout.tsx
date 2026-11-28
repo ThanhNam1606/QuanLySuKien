@@ -21,6 +21,8 @@ export default function AdminLayout() {
       }}
     >
       <Stack.Screen name="categories" options={{ headerShown: true, title: 'Danh mục sự kiện' }} />
+      <Stack.Screen name="faculties" options={{ headerShown: true, title: 'Khoa' }} />
+      <Stack.Screen name="organizations" options={{ headerShown: true, title: 'Đơn vị tổ chức' }} />
       <Stack.Screen name="broadcast" options={{ headerShown: true, title: 'Thông báo hệ thống' }} />
       <Stack.Screen name="profile" options={{ headerShown: true, title: 'Tài khoản của tôi' }} />
     </Stack>
