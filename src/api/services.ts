@@ -9,10 +9,10 @@ import {
   EventInput,
   EventItem,
   OrganizerStats,
+  RegisterInput,
   RegistrationDto,
   Report,
-  User,
-} from '@/types';
+  User, StudentDetail, StudentRow } from '@/types';
 import { useAuth } from '@/store/authStore';
 import { api } from './client';
 
@@ -24,9 +24,10 @@ const del = <T>(url: string) => api.delete<T>(url).then((r) => r.data);
 export interface EventQuery {
   q?: string;
   categoryId?: string;
-  price?: 'free' | 'paid';
   when?: 'today' | 'week' | 'month';
   area?: string;
+  /** 'true' = chỉ sự kiện thuộc đối tượng của hồ sơ người xem. */
+  forMe?: 'true';
   sort?: 'time' | 'popular';
   limit?: number;
 }
@@ -34,8 +35,7 @@ export interface EventQuery {
 // ---------- Chung ----------
 export const AuthApi = {
   login: (email: string, password: string) => post<{ user: User; token: string }>('/auth/login', { email, password }),
-  register: (name: string, email: string, password: string) =>
-    post<{ user: User; token: string }>('/auth/register', { name, email, password }),
+  register: (data: RegisterInput) => post<{ user: User; token: string }>('/auth/register', data),
   forgotPassword: (email: string) => post<{ message: string }>('/auth/forgot-password', { email }),
   me: () => get<User>('/me'),
   updateMe: (data: Partial<User>) => put<User>('/me', data),
@@ -99,6 +99,8 @@ export const AdminApi = {
   updateOrganization: (id: string, data: Partial<Organization>) => put<Organization>(`/admin/organizations/${id}`, data),
   deleteOrganization: (id: string) => del(`/admin/organizations/${id}`),
   users: (q?: string) => get<User[]>('/admin/users', { q }),
+  students: (params?: { q?: string; facultyId?: string; cohort?: string }) => get<StudentRow[]>('/admin/students', params),
+  student: (id: string) => get<StudentDetail>(`/admin/students/${id}`),
   updateUser: (id: string, data: { role?: string; locked?: boolean }) => put<User>(`/admin/users/${id}`, data),
   decideOrganizer: (id: string, approve: boolean) => post<User>(`/admin/users/${id}/organizer-request`, { approve }),
   reports: () => get<Report[]>('/admin/reports'),

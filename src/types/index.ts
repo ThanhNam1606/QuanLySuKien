@@ -10,9 +10,28 @@ export interface User {
   locked: boolean;
   organizerRequest: OrganizerRequest;
   orgName?: string;
+  /** Hồ sơ sinh viên (chỉ có ở tài khoản Người tham gia). */
+  studentId?: string;
+  facultyId?: string;
+  /** Tên khoa, server ghép từ facultyId để màn hình hiển thị. */
+  facultyName?: string;
+  className?: string;
+  /** Khóa, dạng K24. */
+  cohort?: string;
   notifyReminder: boolean;
   notifyUpdates: boolean;
   createdAt: string;
+}
+
+/** Thông tin gửi lên khi sinh viên tự đăng ký tài khoản. */
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  studentId: string;
+  facultyId: string;
+  className: string;
+  cohort: string;
 }
 
 export interface Category {
@@ -70,13 +89,21 @@ export interface EventItem {
   longitude?: number;
   startTime: string;
   endTime: string;
-  price: number;
   capacity: number;
   audience: string;
   rules: string;
   contact: string;
   organizerId: string;
   organizerName: string;
+  /** Đơn vị tổ chức chọn từ danh mục cố định (Admin quản lý). */
+  organizationId: string;
+  organizationName?: string;
+  /** Đối tượng: danh sách trống nghĩa là không giới hạn. Cả hai trống = cả trường. */
+  targetFacultyIds: string[];
+  targetFacultyNames?: string[];
+  targetCohorts: string[];
+  /** Hồ sơ của người xem có thuộc đối tượng không. Không có khi chưa đăng nhập hoặc hồ sơ chưa đủ. */
+  eligible?: boolean;
   status: EventStatus;
   rejectReason?: string;
   registeredCount: number;
@@ -94,9 +121,11 @@ export type EventInput = Pick<
   | 'location'
   | 'startTime'
   | 'endTime'
-  | 'price'
   | 'capacity'
   | 'audience'
+  | 'organizationId'
+  | 'targetFacultyIds'
+  | 'targetCohorts'
   | 'rules'
   | 'contact'
 >;
@@ -116,6 +145,37 @@ export interface RegistrationDto extends Registration {
   event?: EventItem;
   userName?: string;
   userEmail?: string;
+  /** Tóm tắt hồ sơ sinh viên, ví dụ "BIT240101 · Công nghệ thông tin · 24IT2 · K24". */
+  studentInfo?: string;
+}
+
+/** Dòng trong danh sách "Sinh viên tham gia" của Admin. */
+export interface StudentRow extends User {
+  joinedCount: number;
+  checkedInCount: number;
+}
+
+/** Một lần đăng ký của sinh viên, dùng cho lịch sử tham gia. */
+export interface StudentHistoryItem {
+  id: string;
+  code: string;
+  status: 'registered' | 'cancelled';
+  checkedIn: boolean;
+  checkedInAt?: string;
+  createdAt: string;
+  eventId: string;
+  eventTitle: string;
+  eventStatus: EventStatus;
+  startTime: string;
+  location: string;
+  organizationName?: string;
+}
+
+export interface StudentDetail {
+  student: User;
+  joinedCount: number;
+  checkedInCount: number;
+  history: StudentHistoryItem[];
 }
 
 export type ReportSeverity = 'low' | 'medium' | 'high';

@@ -10,6 +10,7 @@ const ITEMS = [
   { icon: '🏷️', title: 'Danh mục sự kiện', desc: 'Thêm, đổi tên, bật/tắt, xóa danh mục', href: '/admin/categories' },
   { icon: '🎓', title: 'Khoa', desc: 'Quản lý danh sách khoa để sinh viên chọn khi cập nhật hồ sơ', href: '/admin/faculties' },
   { icon: '🏛️', title: 'Đơn vị tổ chức', desc: 'CLB, Đoàn, Hội, khoa... để Ban tổ chức chọn khi tạo sự kiện', href: '/admin/organizations' },
+  { icon: '🙋', title: 'Sinh viên tham gia', desc: 'Xem sinh viên theo khoa, khóa và lịch sử tham gia sự kiện', href: '/admin/students' },
   { icon: '📣', title: 'Thông báo hệ thống', desc: 'Gửi thông báo tới người dùng và xem lịch sử gửi', href: '/admin/broadcast' },
   { icon: '👤', title: 'Tài khoản của tôi', desc: 'Thông tin cá nhân và đổi mật khẩu', href: '/admin/profile' },
 ];

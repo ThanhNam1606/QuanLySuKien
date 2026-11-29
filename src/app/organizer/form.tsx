@@ -11,6 +11,7 @@ import { EventItem } from '@/types';
 import { showMessage } from '@/utils/dialog';
 import { parseDateTimeInput, toDateTimeInput } from '@/utils/format';
 import { pickCoverImage } from '@/utils/pickImage';
+import { COHORT_OPTIONS } from '@/utils/student';
 
 export default function EventFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -36,12 +37,21 @@ function FormBody({ initial }: { initial?: EventItem }) {
   const { colors } = useTheme();
   const router = useRouter();
   const cats = useApi(EventApi.categories, []);
+  const orgs = useApi(EventApi.organizations, []);
+  const facs = useApi(EventApi.faculties, []);
+  const [organizationId, setOrganizationId] = useState(initial?.organizationId ?? '');
+  const [facultyIds, setFacultyIds] = useState<string[]>(initial?.targetFacultyIds ?? []);
+  const [cohorts, setCohorts] = useState<string[]>(initial?.targetCohorts ?? []);
+  const toggle = (list: string[], v: string, set: (l: string[]) => void) =>
+    set(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const orgList = [...(orgs.data ?? [])];
+  if (initial?.organizationId && !orgList.some((o) => o.id === initial.organizationId))
+    orgList.push({ id: initial.organizationId, name: initial.organizationName ?? initial.organizationId } as any);
   const [title, setTitle] = useState(initial?.title ?? '');
   const [categoryId, setCategoryId] = useState(initial?.categoryId ?? '');
   const [start, setStart] = useState(initial ? toDateTimeInput(initial.startTime) : defaultTime(9));
   const [end, setEnd] = useState(initial ? toDateTimeInput(initial.endTime) : defaultTime(12));
   const [location, setLocation] = useState(initial?.location ?? '');
-  const [price, setPrice] = useState(String(initial?.price ?? 0));
   const [capacity, setCapacity] = useState(String(initial?.capacity ?? 50));
   const [image, setImage] = useState(initial?.image ?? '');
   const [audience, setAudience] = useState(initial?.audience ?? '');
@@ -70,9 +80,8 @@ function FormBody({ initial }: { initial?: EventItem }) {
     setBusy(andSubmit ? 'submit' : 'save');
     try {
       const payload = {
-        title, categoryId, location, description, audience, rules, contact, image,
+        title, categoryId, location, description, audience, organizationId, targetFacultyIds: facultyIds, targetCohorts: cohorts, rules, contact, image,
         startTime: startIso, endTime: endIso,
-        price: Number(price.replace(/\D/g, '')) || 0,
         capacity: Number(capacity.replace(/\D/g, '')) || 0,
       };
       const saved = initial ? await OrganizerApi.update(initial.id, payload) : await OrganizerApi.create(payload);
@@ -104,13 +113,36 @@ function FormBody({ initial }: { initial?: EventItem }) {
       <Input label="Kết thúc *" value={end} onChangeText={setEnd} placeholder="2026-12-20 22:00" autoCapitalize="none" />
       <Input label="Địa điểm *" value={location} onChangeText={setLocation} placeholder="Tên địa điểm, địa chỉ" />
 
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <View style={{ flex: 1 }}><Input label="Giá vé (đ), 0 = miễn phí" value={price} onChangeText={setPrice} keyboardType="number-pad" /></View>
-        <View style={{ flex: 1 }}><Input label="Sức chứa *" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" /></View>
-      </View>
+      <Input label="Sức chứa *" value={capacity} onChangeText={setCapacity} keyboardType="number-pad" />
 
       <Input label="Mô tả *" value={description} onChangeText={setDescription} multiline placeholder="Nội dung chính, diễn giả, lịch trình…" />
-      <Input label="Đối tượng tham gia" value={audience} onChangeText={setAudience} placeholder="VD: Sinh viên, người đi làm" />
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>Đơn vị tổ chức *</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {orgList.map((o) => (
+            <Chip key={o.id} label={o.name} active={organizationId === o.id} onPress={() => setOrganizationId(o.id)} />
+          ))}
+        </View>
+      </View>
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontSize: 13, fontWeight: '600', color: colors.text }}>Đối tượng tham gia</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Chip label="Cả trường" active={!facultyIds.length && !cohorts.length} onPress={() => { setFacultyIds([]); setCohorts([]); }} />
+        </View>
+        <Text style={{ fontSize: 12, color: colors.muted }}>Khoa (bỏ trống = mọi khoa)</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {facs.data?.map((f) => (
+            <Chip key={f.id} label={f.name} active={facultyIds.includes(f.id)} onPress={() => toggle(facultyIds, f.id, setFacultyIds)} />
+          ))}
+        </View>
+        <Text style={{ fontSize: 12, color: colors.muted }}>Khóa (bỏ trống = mọi khóa)</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {COHORT_OPTIONS.map((c) => (
+            <Chip key={c} label={c} active={cohorts.includes(c)} onPress={() => toggle(cohorts, c, setCohorts)} />
+          ))}
+        </View>
+      </View>
+      <Input label="Lưu ý về đối tượng (không bắt buộc)" value={audience} onChangeText={setAudience} placeholder="VD: Ưu tiên sinh viên năm cuối" />
       <Input label="Quy định" value={rules} onChangeText={setRules} multiline />
       <Input label="Thông tin liên hệ" value={contact} onChangeText={setContact} placeholder="Email / số điện thoại" />
       <View style={{ gap: 8 }}>

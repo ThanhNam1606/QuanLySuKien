@@ -1,5 +1,19 @@
 import { EventInput, Role } from '@/types';
+import { SCHOOL_EMAIL_DOMAIN } from '@/api/config';
 import { normalize } from '@/utils/format';
+import {
+  isProfileComplete,
+  studentSummary,
+  isEligible,
+  audienceText,
+  isSchoolEmail,
+  isValidClassName,
+  normalizeClassName,
+  normalizeCohort,
+  normalizeEmail,
+  normalizeStudentId,
+  STUDENT_ID_RE,
+} from '@/utils/student';
 import {
   computeStatus,
   db,
@@ -61,17 +75,25 @@ function ownEvent(c: Ctx) {
   return e;
 }
 
-function validateEvent(b: Partial<EventInput>): EventInput {
+function validateEvent(b: Partial<EventInput>, current?: EventRecord): EventInput {
   if (!b.title || b.title.trim().length < 3) throw bad('Tên sự kiện tối thiểu 3 ký tự');
   if (!b.description?.trim()) throw bad('Vui lòng nhập mô tả sự kiện');
   if (!b.categoryId || !db.categories.some((c) => c.id === b.categoryId)) throw bad('Vui lòng chọn danh mục');
   if (!b.location?.trim()) throw bad('Vui lòng nhập địa điểm');
+  const org = db.organizations.find((o) => o.id === b.organizationId);
+  if (!org) throw bad('Vui lòng chọn đơn vị tổ chức');
+  // Đơn vị đã tắt vẫn giữ nguyên cho sự kiện cũ, nhưng không cho chọn mới.
+  if (!org.active && current?.organizationId !== org.id) throw bad('Đơn vị tổ chức này hiện không còn hoạt động');
+  const facultyIds = Array.from(new Set(b.targetFacultyIds ?? []));
+  if (facultyIds.some((id) => !db.faculties.some((f) => f.id === id))) throw bad('Khoa trong đối tượng không hợp lệ');
+  const cohorts = Array.from(new Set((b.targetCohorts ?? []).map((c) => normalizeCohort(String(c)))));
+  if (cohorts.some((c) => !c)) throw bad('Khóa trong đối tượng không hợp lệ, ví dụ K24');
+  cohorts.sort();
   const s = new Date(b.startTime ?? '').getTime();
   const e = new Date(b.endTime ?? '').getTime();
   if (isNaN(s) || isNaN(e)) throw bad('Thời gian không hợp lệ');
   if (e <= s) throw bad('Thời gian kết thúc phải sau thời gian bắt đầu');
   if (!(Number(b.capacity) >= 1)) throw bad('Sức chứa phải từ 1 trở lên');
-  if (Number(b.price) < 0 || isNaN(Number(b.price))) throw bad('Giá vé không hợp lệ');
   return {
     title: b.title.trim(),
     description: b.description.trim(),
@@ -80,9 +102,11 @@ function validateEvent(b: Partial<EventInput>): EventInput {
     location: b.location.trim(),
     startTime: new Date(s).toISOString(),
     endTime: new Date(e).toISOString(),
-    price: Number(b.price) || 0,
     capacity: Number(b.capacity),
     audience: b.audience?.trim() ?? '',
+    organizationId: org.id,
+    targetFacultyIds: facultyIds,
+    targetCohorts: cohorts,
     rules: b.rules?.trim() ?? '',
     contact: b.contact?.trim() ?? '',
   };
@@ -98,24 +122,52 @@ function registeredUsers(eventId: string) {
 add('POST', '/auth/login', 'public', ({ body }) => {
   const email = String(body.email ?? '').trim().toLowerCase();
   const u = db.users.find((x) => x.email === email && x.password === body.password);
-  if (!u) throw new HttpError(401, 'Sai email hoặc mật khẩu');
+  if (!u) {
+    // Email lạ và không phải email trường: nhắc đúng cách đăng nhập thay vì báo sai mật khẩu.
+    if (!email.endsWith(SCHOOL_EMAIL_DOMAIN) && !db.users.some((x) => x.email === email)) {
+      throw bad(`Vui lòng đăng nhập bằng email trường (${SCHOOL_EMAIL_DOMAIN})`);
+    }
+    throw new HttpError(401, 'Sai email hoặc mật khẩu');
+  }
   if (u.locked) throw new HttpError(403, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên');
   return { user: publicUser(u), token: 'mock-token-' + u.id };
 });
 
+/** Kiểm tra và chuẩn hóa mã sinh viên, khoa, lớp, khóa. `self` là tài khoản đang sửa hồ sơ (nếu có). */
+function parseStudentProfile(b: any, self?: UserRecord) {
+  const studentId = normalizeStudentId(String(b.studentId ?? ''));
+  if (!studentId) throw bad('Vui lòng nhập mã sinh viên');
+  if (!STUDENT_ID_RE.test(studentId)) throw bad('Mã sinh viên gồm 6 đến 12 chữ cái hoặc chữ số, ví dụ BIT240201');
+  if (db.users.some((u) => u.id !== self?.id && u.studentId === studentId)) {
+    throw new HttpError(409, 'Mã sinh viên đã được sử dụng');
+  }
+  const faculty = db.faculties.find((f) => f.id === b.facultyId);
+  if (!faculty) throw bad('Vui lòng chọn khoa');
+  // Khoa đã tắt vẫn giữ nguyên cho sinh viên cũ, nhưng không cho chọn mới.
+  if (!faculty.active && self?.facultyId !== faculty.id) throw bad('Khoa này hiện không nhận hồ sơ mới');
+  const className = normalizeClassName(String(b.className ?? ''));
+  if (!className) throw bad('Vui lòng nhập lớp');
+  if (!isValidClassName(className)) throw bad('Lớp gồm 2 đến 20 ký tự chữ, số hoặc gạch nối, ví dụ 24IT2');
+  const cohort = normalizeCohort(String(b.cohort ?? ''));
+  if (!String(b.cohort ?? '').trim()) throw bad('Vui lòng nhập khóa');
+  if (!cohort) throw bad('Khóa không hợp lệ, ví dụ K24');
+  return { studentId, facultyId: faculty.id, className, cohort };
+}
+
 add('POST', '/auth/register', 'public', ({ body }) => {
-  const email = String(body.email ?? '').trim().toLowerCase();
+  const email = normalizeEmail(String(body.email ?? ''));
   if (!body.name?.trim()) throw bad('Vui lòng nhập họ tên');
-  if (!/^\S+@\S+\.\S+$/.test(email)) throw bad('Email không hợp lệ');
+  if (!isSchoolEmail(email)) throw bad(`Chỉ đăng ký bằng email trường (${SCHOOL_EMAIL_DOMAIN})`);
   if (String(body.password ?? '').length < 6) throw bad('Mật khẩu tối thiểu 6 ký tự');
   if (db.users.some((u) => u.email === email)) throw new HttpError(409, 'Email đã được sử dụng');
+  const profile = parseStudentProfile(body);
   const u: UserRecord = {
     id: uid('u'), name: body.name.trim(), email, role: 'attendee', locked: false,
     organizerRequest: 'none', notifyReminder: true, notifyUpdates: true,
-    createdAt: nowIso(), password: body.password,
+    createdAt: nowIso(), password: body.password, ...profile,
   };
   db.users.push(u);
-  log(`Người dùng mới đăng ký: ${u.name}`);
+  log(`Sinh viên mới đăng ký: ${u.name} (${u.studentId})`);
   return { user: publicUser(u), token: 'mock-token-' + u.id };
 });
 
@@ -133,6 +185,13 @@ add('PUT', '/me', 'auth', ({ user, body }) => {
   }
   if (body.phone !== undefined) user!.phone = String(body.phone).trim();
   if (body.orgName !== undefined) user!.orgName = String(body.orgName).trim();
+  if (user!.role === 'attendee' && ['studentId', 'facultyId', 'className', 'cohort'].some((k) => body[k] !== undefined)) {
+    // Mã sinh viên đã có thì không tự đổi; chỉ khoa, lớp, khóa được sửa.
+    if (user!.studentId && body.studentId !== undefined && normalizeStudentId(String(body.studentId)) !== user!.studentId) {
+      throw bad('Không thể tự đổi mã sinh viên. Vui lòng liên hệ phòng CTSV');
+    }
+    Object.assign(user!, parseStudentProfile({ ...user, ...body, studentId: user!.studentId ?? body.studentId }, user!));
+  }
   if (body.notifyReminder !== undefined) user!.notifyReminder = !!body.notifyReminder;
   if (body.notifyUpdates !== undefined) user!.notifyUpdates = !!body.notifyUpdates;
   return publicUser(user!);
@@ -170,8 +229,7 @@ add('GET', '/events', 'public', ({ query, user }) => {
     });
   }
   if (query.categoryId) list = list.filter((e) => e.categoryId === query.categoryId);
-  if (query.price === 'free') list = list.filter((e) => e.price === 0);
-  if (query.price === 'paid') list = list.filter((e) => e.price > 0);
+  if (query.forMe === 'true' && user && isProfileComplete(user)) list = list.filter((e) => isEligible(user, e));
   if (query.area) {
     const a = normalize(String(query.area));
     list = list.filter((e) => normalize(e.location).includes(a));
@@ -204,6 +262,10 @@ add('GET', '/events/:id', 'public', ({ params, user }) => {
 // =====================================================================
 add('POST', '/events/:id/register', ['attendee'], ({ params, body, user }) => {
   const e = findEvent(params.id);
+  if (!isProfileComplete(user!)) {
+    throw bad('Vui lòng cập nhật hồ sơ sinh viên (mã sinh viên, khoa, lớp, khóa) ở mục Cá nhân trước khi đăng ký');
+  }
+  if (!isEligible(user!, e)) throw bad(`Sự kiện này chỉ dành cho: ${audienceText({ targetFacultyNames: toEventDto(e).targetFacultyNames, targetCohorts: e.targetCohorts })}`);
   if (computeStatus(e) !== 'approved') throw bad('Sự kiện này hiện không nhận đăng ký');
   if (registeredUsers(e.id).some((r) => r.userId === user!.id)) throw bad('Bạn đã đăng ký sự kiện này rồi');
   if (registeredUsers(e.id).length >= e.capacity) throw bad('Sự kiện đã hết chỗ');
@@ -309,7 +371,7 @@ add('POST', '/organizer/events', ['organizer'], ({ user, body }) => {
 add('PUT', '/organizer/events/:id', ['organizer'], (c) => {
   const e = ownEvent(c);
   if (computeStatus(e) === 'ended') throw bad('Không thể sửa sự kiện đã kết thúc');
-  const input = validateEvent(c.body);
+  const input = validateEvent(c.body, e);
   const changed = input.startTime !== e.startTime || input.location !== e.location;
   Object.assign(e, input);
   if (changed && e.status === 'approved') {
@@ -353,7 +415,7 @@ add('GET', '/organizer/events/:id/registrations', ['organizer'], (c) => {
   const e = ownEvent(c);
   return registeredUsers(e.id).map((r) => {
     const u = db.users.find((x) => x.id === r.userId);
-    return { ...r, userName: u?.name ?? 'Người dùng', userEmail: u?.email ?? '' };
+    return { ...r, userName: u?.name ?? 'Người dùng', userEmail: u?.email ?? '', studentInfo: u ? studentSummary(publicUser(u)) : '' };
   });
 });
 
@@ -508,7 +570,7 @@ add('DELETE', '/admin/categories/:id', ['admin'], ({ params }) => {
 
 const ORG_TYPES = ['club', 'union', 'association', 'faculty', 'other'];
 const sameName = (a: string, b: string) => normalize(a.trim()) === normalize(b.trim());
-/** Số hồ sơ sinh viên đang dùng khoa này (trường facultyId sẽ có khi làm hồ sơ sinh viên). */
+/** Số hồ sơ sinh viên đang dùng khoa này. */
 const facultyUsage = (id: string) => (db.users as any[]).filter((u) => u.facultyId === id).length;
 /** Số sự kiện đang do đơn vị này tổ chức (trường organizationId sẽ có khi sự kiện chọn đơn vị). */
 const orgUsage = (id: string) => (db.events as any[]).filter((e) => e.organizationId === id).length;
@@ -601,9 +663,46 @@ add('GET', '/admin/users', ['admin'], ({ query }) => {
   let list = db.users.map(publicUser);
   if (query.q) {
     const q = normalize(String(query.q));
-    list = list.filter((u) => normalize(u.name + ' ' + u.email + ' ' + u.id).includes(q));
+    list = list.filter((u) =>
+      normalize([u.name, u.email, u.id, u.studentId, u.className, u.cohort, u.facultyName].filter(Boolean).join(' ')).includes(q),
+    );
   }
   return list;
+});
+
+// Sinh viên tham gia: danh sách, lọc theo khoa/khóa, lịch sử đăng ký của từng người.
+const studentStats = (userId: string) => {
+  const mine = db.registrations.filter((r) => r.userId === userId && r.status === 'registered');
+  return { joinedCount: mine.length, checkedInCount: mine.filter((r) => r.checkedIn).length };
+};
+
+add('GET', '/admin/students', ['admin'], ({ query }) => {
+  let list = db.users.filter((u) => u.role === 'attendee').map(publicUser);
+  if (query.facultyId) list = list.filter((u) => u.facultyId === query.facultyId);
+  if (query.cohort) list = list.filter((u) => u.cohort === normalizeCohort(String(query.cohort)));
+  if (query.q) {
+    const q = normalize(String(query.q));
+    list = list.filter((u) => normalize([u.name, u.email, u.studentId, u.className].filter(Boolean).join(' ')).includes(q));
+  }
+  return list.map((u) => ({ ...u, ...studentStats(u.id) })).sort((a, b) => b.joinedCount - a.joinedCount || a.name.localeCompare(b.name, 'vi'));
+});
+
+add('GET', '/admin/students/:id', ['admin'], ({ params }) => {
+  const u = db.users.find((x) => x.id === params.id && x.role === 'attendee');
+  if (!u) throw notFound('Không tìm thấy sinh viên');
+  const history = db.registrations
+    .filter((r) => r.userId === u.id)
+    .map((r) => {
+      const e = db.events.find((x) => x.id === r.eventId);
+      return {
+        id: r.id, code: r.code, status: r.status, checkedIn: r.checkedIn, checkedInAt: r.checkedInAt, createdAt: r.createdAt,
+        eventId: r.eventId, eventTitle: e?.title ?? 'Sự kiện đã bị xóa', eventStatus: e ? computeStatus(e) : 'ended',
+        startTime: e?.startTime ?? r.createdAt, location: e?.location ?? '',
+        organizationName: db.organizations.find((o) => o.id === e?.organizationId)?.name,
+      };
+    })
+    .sort((a, b) => +new Date(b.startTime) - +new Date(a.startTime));
+  return { student: publicUser(u), ...studentStats(u.id), history };
 });
 
 add('PUT', '/admin/users/:id', ['admin'], ({ user, params, body }) => {

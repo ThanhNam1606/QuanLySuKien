@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Colors, radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { EventItem } from '@/types';
-import { dayOfMonth, fmtEventLine, fmtPrice, fmtTime, monthLabel, cityOf } from '@/utils/format';
+import { dayOfMonth, fmtEventLine, fmtTime, monthLabel, cityOf } from '@/utils/format';
 import { AppText as Text } from './AppText';
 import { StatusBadge } from './ui';
 import { useT } from '@/i18n';
@@ -31,8 +31,8 @@ export default function EventCard({ event, href, showStatus, footer, variant = '
   const left = event.capacity - event.registeredCount;
   const full = left <= 0;
   const open = () => router.push((href ?? `/event/${event.id}`) as any);
-  const priceText = fmtPrice(event.price);
-  const priceColor = event.price === 0 ? colors.success : colors.accent;
+  const leftText = full ? t('Hết chỗ') : t('Còn {left}/{cap} chỗ', { left, cap: event.capacity });
+  const leftColor = full ? colors.danger : colors.success;
 
   if (variant === 'poster') {
     return (
@@ -56,7 +56,7 @@ export default function EventCard({ event, href, showStatus, footer, variant = '
           <Text style={s.posterTitle} numberOfLines={2}>{event.title}</Text>
           <View style={s.row}>
             <Text style={s.posterMeta} numberOfLines={1}>{fmtTime(event.startTime)} · {cityOf(event.location)}</Text>
-            <Text style={s.posterPrice}>{priceText}</Text>
+            <Text style={s.posterPrice}>{leftText}</Text>
           </View>
           {footer}
         </View>
@@ -72,7 +72,7 @@ export default function EventCard({ event, href, showStatus, footer, variant = '
           <Text style={s.gridTitle} numberOfLines={2}>{event.title}</Text>
           <Text style={s.meta} numberOfLines={1}>{`${dayOfMonth(event.startTime)}/${monthLabel(event.startTime)} · ${cityOf(event.location)}`}</Text>
           <View style={{ flex: 1 }} />
-          <Text style={[s.price, { color: priceColor }]}>{priceText}</Text>
+          <Text style={[s.price, { color: leftColor }]}>{leftText}</Text>
           {showStatus && <StatusBadge status={event.status} />}
           {footer}
         </View>
@@ -88,10 +88,8 @@ export default function EventCard({ event, href, showStatus, footer, variant = '
           <Text style={s.title} numberOfLines={2}>{event.title}</Text>
           <Text style={s.meta} numberOfLines={1}>{fmtEventLine(event.startTime, event.location)}</Text>
           <View style={s.row}>
-            <Text style={[s.price, { color: priceColor }]}>{priceText}</Text>
-            <Text style={[s.meta, full && { color: colors.danger, fontWeight: '700' }]}>
-              {full ? t('Hết chỗ') : event.isFavorite ? '❤️' : ''}
-            </Text>
+            <Text style={[s.price, { color: leftColor }]}>{leftText}</Text>
+            <Text style={s.meta}>{event.isFavorite ? '❤️' : ''}</Text>
           </View>
           {(showStatus || event.status === 'ongoing') && (
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -144,5 +142,5 @@ const makeStyles = (colors: Colors, fs: (n: number) => number) =>
     title: { fontSize: 16, fontWeight: '800', color: colors.text },
     meta: { color: colors.muted, fontSize: 13 },
     row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-    price: { fontSize: 15, fontWeight: '800' },
+    price: { fontSize: 13, fontWeight: '700' },
   });
