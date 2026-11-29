@@ -10,6 +10,7 @@ import { useAuth } from '@/store/authStore';
 import { Role, User } from '@/types';
 import { confirmAction, showMessage } from '@/utils/dialog';
 import { fmtDate } from '@/utils/format';
+import { studentSummary } from '@/utils/student';
 
 const ROLES: { value: Role; label: string }[] = [
   { value: 'attendee', label: 'Người tham gia' },
@@ -60,7 +61,7 @@ export default function Users() {
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
-      ListHeaderComponent={<Input value={q} onChangeText={setQ} placeholder="Tìm theo tên, email hoặc mã tài khoản" />}
+      ListHeaderComponent={<Input value={q} onChangeText={setQ} placeholder="Tìm theo tên, email, mã sinh viên, lớp hoặc khoa" />}
       ListEmptyComponent={<Empty text="Không tìm thấy người dùng" />}
       renderItem={({ item: u }) => {
         const self = u.id === me?.id;
@@ -71,6 +72,7 @@ export default function Users() {
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '800', color: colors.text }}>{u.name}{self ? ' (bạn)' : ''}</Text>
                 <Text style={{ color: colors.muted }}>{u.email}</Text>
+                {!!u.studentId && <Text style={{ color: colors.text, fontSize: 13 }}>{studentSummary(u)}</Text>}
                 <Text style={{ color: colors.muted, fontSize: 12 }}>Tham gia {fmtDate(u.createdAt)} · mã {u.id}</Text>
               </View>
               <View style={{ gap: 6, alignItems: 'flex-end' }}>

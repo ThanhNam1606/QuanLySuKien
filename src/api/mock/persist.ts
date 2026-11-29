@@ -10,7 +10,7 @@ import { db, getCounter, setCounter } from './db';
  *
  * Đổi cấu trúc dữ liệu trong db.ts thì tăng VERSION để bỏ bản lưu cũ.
  */
-const VERSION = 2; // 2: thêm faculties, organizations
+const VERSION = 5; // 5: bỏ giá vé, mọi sự kiện miễn phí; 4: sự kiện có đơn vị tổ chức, đối tượng; 3: hồ sơ sinh viên, email trường; 2: thêm faculties, organizations
 const FILE_NAME = 'event_app_mock_db.json';
 const WEB_KEY = 'event_app_mock_db';
 const KEYS = [

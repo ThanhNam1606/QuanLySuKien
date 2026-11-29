@@ -15,7 +15,8 @@ import { useT } from '@/i18n';
 import { EventItem } from '@/types';
 import { refreshReminders } from '@/utils/reminders';
 import { confirmAction, showMessage } from '@/utils/dialog';
-import { fmtClock12, fmtDate, fmtPrice, fmtRange, weekdayLong } from '@/utils/format';
+import { fmtClock12, fmtDate, fmtRange, weekdayLong } from '@/utils/format';
+import { describeAudience } from '@/utils/student';
 
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -90,7 +91,8 @@ export default function EventDetail() {
     }
   };
 
-  const canRegister = event.status === 'approved' && !full;
+  const notEligible = event.eligible === false;
+  const canRegister = event.status === 'approved' && !full && !notEligible;
   const showBar = isAttendee || !user || isOwner;
   const timeLine = `${weekdayLong(event.startTime)}, ${fmtDate(event.startTime)} · ${fmtClock12(event.startTime)}`;
 
@@ -132,7 +134,7 @@ export default function EventDetail() {
               {event.status !== 'approved' && <StatusBadge status={event.status} />}
             </View>
             <Text style={{ fontSize: 26, fontWeight: '800', color: colors.text }}>{event.title}</Text>
-            <Text style={{ color: colors.muted }}>{t('Do {name} tổ chức', { name: event.organizerName })}</Text>
+            <Text style={{ color: colors.muted }}>{t('Do {name} tổ chức', { name: event.organizationName ?? event.organizerName })}</Text>
           </View>
 
           {event.status === 'rejected' && !!event.rejectReason && (
@@ -150,7 +152,9 @@ export default function EventDetail() {
             <IconRow icon="👥" title={full ? t('Hết chỗ') : t('Còn {left} / {cap} chỗ', { left, cap: event.capacity })}>
               <ProgressBar value={event.registeredCount} max={event.capacity} color={full ? colors.danger : colors.primary} />
             </IconRow>
-            <InfoRow label={t('Đối tượng')} value={event.audience} />
+            <InfoRow label={t('Đơn vị tổ chức')} value={event.organizationName} />
+            <InfoRow label={t('Đối tượng')} value={describeAudience(event, t)} />
+            <InfoRow label={t('Lưu ý')} value={event.audience} />
             <InfoRow label={t('Liên hệ')} value={event.contact} />
             <Button title={t('Chia sẻ')} variant="soft" small onPress={share} />
           </Card>
@@ -181,10 +185,7 @@ export default function EventDetail() {
             <Button title={t('Quản lý sự kiện này')} onPress={() => router.push(`/organizer/event/${event.id}` as any)} style={{ flex: 1 }} />
           ) : (
             <>
-              <View>
-                <Text style={{ color: colors.muted, fontSize: 12 }}>{t('Giá vé')}</Text>
-                <Text style={{ fontSize: 20, fontWeight: '800', color: event.price === 0 ? colors.success : colors.text }}>{fmtPrice(event.price)}</Text>
-              </View>
+              <Text style={{ fontSize: 18, fontWeight: '800', color: colors.success }}>{t('Miễn phí')}</Text>
               {!user ? (
                 <Button title={t('Đăng nhập để đặt vé')} onPress={() => router.push('/(auth)/login' as any)} style={{ flex: 1 }} />
               ) : mine ? (
@@ -192,7 +193,7 @@ export default function EventDetail() {
               ) : (
                 <Button
                   title={
-                    canRegister ? t('Đặt vé') : full && event.status === 'approved' ? t('Đã hết chỗ')
+                    canRegister ? t('Đặt vé') : notEligible ? t('Không thuộc đối tượng') : full && event.status === 'approved' ? t('Đã hết chỗ')
                       : event.status === 'ongoing' ? t('Sự kiện đang diễn ra') : t('Không nhận đặt vé')
                   }
                   onPress={() => register(false)}

@@ -23,11 +23,6 @@ export function fmtRange(startIso: string, endIso: string) {
     : `${fmtDateTime(startIso)} – ${fmtDateTime(endIso)}`;
 }
 
-export function fmtPrice(price: number) {
-  if (!price) return t('Miễn phí');
-  return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
-}
-
 const WEEKDAYS = {
   vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
   en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],

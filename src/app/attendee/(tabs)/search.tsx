@@ -8,10 +8,9 @@ import { useTheme } from '@/hooks/useTheme';
 import { useApi } from '@/hooks/useApi';
 import { useDebounced } from '@/hooks/useDebounced';
 import { useT } from '@/i18n';
+import { useAuth } from '@/store/authStore';
+import { isProfileComplete } from '@/utils/student';
 
-const PRICE: { label: string; value?: EventQuery['price'] }[] = [
-  { label: 'Mọi giá' }, { label: 'Miễn phí', value: 'free' }, { label: 'Có phí', value: 'paid' },
-];
 const WHEN: { label: string; value?: EventQuery['when'] }[] = [
   { label: 'Mọi lúc' }, { label: 'Hôm nay', value: 'today' }, { label: 'Tuần này', value: 'week' }, { label: 'Tháng này', value: 'month' },
 ];
@@ -23,15 +22,17 @@ export default function Search() {
   const [q, setQ] = useState('');
   const [area, setArea] = useState('');
   const [categoryId, setCategoryId] = useState<string | undefined>();
-  const [price, setPrice] = useState<EventQuery['price']>();
   const [when, setWhen] = useState<EventQuery['when']>();
+  const user = useAuth((s) => s.user);
+  const canFilterMe = !!user && user.role === 'attendee' && isProfileComplete(user);
+  const [forMe, setForMe] = useState(false);
   const dq = useDebounced(q);
   const darea = useDebounced(area);
 
   const cats = useApi(EventApi.categories, []);
   const res = useApi(
-    () => EventApi.list({ q: dq.trim() || undefined, area: darea.trim() || undefined, categoryId, price, when }),
-    [dq, darea, categoryId, price, when],
+    () => EventApi.list({ q: dq.trim() || undefined, area: darea.trim() || undefined, categoryId, when, forMe: forMe && canFilterMe ? 'true' : undefined }),
+    [dq, darea, categoryId, when, forMe, canFilterMe],
   );
 
   return (
@@ -55,9 +56,12 @@ export default function Search() {
               <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
             ))}
           </Group>
-          <Group title={t('Giá vé')}>
-            {PRICE.map((p) => <Chip key={p.label} label={t(p.label)} active={price === p.value} onPress={() => setPrice(p.value)} />)}
-          </Group>
+          {canFilterMe && (
+            <Group title={t('Đối tượng')}>
+              <Chip label={t('Tất cả')} active={!forMe} onPress={() => setForMe(false)} />
+              <Chip label={t('Dành cho tôi')} active={forMe} onPress={() => setForMe(true)} />
+            </Group>
+          )}
           <Group title={t('Thời gian')}>
             {WHEN.map((w) => <Chip key={w.label} label={t(w.label)} active={when === w.value} onPress={() => setWhen(w.value)} />)}
           </Group>

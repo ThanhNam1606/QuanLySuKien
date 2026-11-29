@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
 import { AppText as Text } from '@/components/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { EventApi, OrganizerApi } from '@/api/services';
@@ -7,7 +7,8 @@ import { Badge, Button, Card, Empty, ErrorView, InfoRow, Loading, Page, Progress
 import { useTheme } from '@/hooks/useTheme';
 import { useApi } from '@/hooks/useApi';
 import { confirmAction, showMessage } from '@/utils/dialog';
-import { fmtDateTime, fmtPrice, fmtRange } from '@/utils/format';
+import { fmtDateTime, fmtRange } from '@/utils/format';
+import { describeAudience } from '@/utils/student';
 
 export default function ManageEvent() {
   const { colors } = useTheme();
@@ -50,18 +51,6 @@ export default function ManageEvent() {
       act(() => OrganizerApi.cancel(event.id), 'Đã hủy sự kiện'),
     { confirmText: 'Hủy sự kiện', destructive: true });
 
-  const exportCsv = async () => {
-    const rows = [
-      'Họ tên,Email,Mã vé,Điểm danh',
-      ...list.map((r) => `"${r.userName}",${r.userEmail},${r.code},${r.checkedIn ? 'Đã điểm danh' : 'Chưa'}`),
-    ];
-    try {
-      await Share.share({ title: `Danh sách - ${event.title}`, message: rows.join('\n') });
-    } catch {
-      showMessage('Danh sách CSV', rows.join('\n'));
-    }
-  };
-
   const sendNotice = async (message: string) => {
     try {
       const r = await OrganizerApi.notify(event.id, message);
@@ -90,8 +79,9 @@ export default function ManageEvent() {
       <Card style={{ gap: 10 }}>
         <InfoRow label="Thời gian" value={fmtRange(event.startTime, event.endTime)} />
         <InfoRow label="Địa điểm" value={event.location} />
-        <InfoRow label="Giá vé" value={fmtPrice(event.price)} />
         <InfoRow label="Danh mục" value={event.categoryName} />
+        <InfoRow label="Đơn vị tổ chức" value={event.organizationName} />
+        <InfoRow label="Đối tượng" value={describeAudience(event, (x, p) => x.replace(/\{(\w+)\}/g, (_m, k) => String(p?.[k] ?? '')))} />
       </Card>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
@@ -109,10 +99,7 @@ export default function ManageEvent() {
         {canEdit && <Button title="Hủy sự kiện" variant="danger" onPress={cancel} disabled={busy} />}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <SectionTitle>Danh sách đăng ký ({list.length})</SectionTitle>
-        {list.length > 0 && <Button title="Xuất CSV" variant="soft" small onPress={exportCsv} />}
-      </View>
+      <SectionTitle>Danh sách đăng ký ({list.length})</SectionTitle>
       {list.length === 0 ? (
         <Empty text="Chưa có ai đăng ký" />
       ) : (
@@ -126,7 +113,7 @@ export default function ManageEvent() {
                 <Badge label="Chưa điểm danh" color={colors.muted} bg={colors.neutralSoft} />
               )}
             </View>
-            <Text style={{ color: colors.muted }}>{r.userEmail}</Text>
+            <Text style={{ color: colors.muted }}>{r.studentInfo || r.userEmail}</Text>
             <Text style={{ color: colors.muted, fontSize: 12 }}>
               Mã vé {r.code} · đăng ký {fmtDateTime(r.createdAt)}
             </Text>

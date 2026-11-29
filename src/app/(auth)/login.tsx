@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { AppText as Text } from '@/components/AppText';
 import { Link, useRouter } from 'expo-router';
+import { SCHOOL_EMAIL_DOMAIN } from '@/api/config';
 import { AuthApi } from '@/api/services';
 import AuthShell from '@/components/AuthShell';
 import { Button, Chip, Input } from '@/components/ui';
@@ -10,7 +11,7 @@ import { useAuth } from '@/store/authStore';
 import { useT } from '@/i18n';
 
 const DEMO = [
-  { label: 'Người tham gia', email: 'an@test.com' },
+  { label: 'Sinh viên', email: `an${SCHOOL_EMAIL_DOMAIN}` },
   { label: 'Ban tổ chức', email: 'org@test.com' },
   { label: 'Admin', email: 'admin@test.com' },
 ];
@@ -41,14 +42,14 @@ export default function LoginScreen() {
   };
 
   return (
-    <AuthShell back title={t('Chào mừng trở lại')} subtitle={t('Đăng nhập để đăng ký sự kiện và quản lý lịch của bạn')}>
-      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="ten@email.com" />
+    <AuthShell back title={t('Chào mừng trở lại')} subtitle={t('Sinh viên đăng nhập bằng email trường ({domain})', { domain: SCHOOL_EMAIL_DOMAIN })}>
+      <Input label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder={`ten${SCHOOL_EMAIL_DOMAIN}`} />
       <Input label={t('Mật khẩu')} value={password} onChangeText={setPassword} secureTextEntry placeholder={t('Mật khẩu')} onSubmitEditing={onSubmit} />
       {!!error && <Text style={{ color: colors.danger }}>{error}</Text>}
       <Button title={t('Đăng nhập')} onPress={onSubmit} loading={loading} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         <Link href="/(auth)/forgot-password" style={{ color: colors.primary, fontWeight: '600' }}>{t('Quên mật khẩu?')}</Link>
-        <Link replace href="/(auth)/register" style={{ color: colors.primary, fontWeight: '600' }}>{t('Tạo tài khoản')}</Link>
+        <Link replace href="/(auth)/register" style={{ color: colors.primary, fontWeight: '600' }}>{t('Đăng ký sinh viên')}</Link>
       </View>
       <Button title={t('Xem sự kiện không cần đăng nhập')} variant="ghost" onPress={() => router.replace('/attendee' as any)} />
 
