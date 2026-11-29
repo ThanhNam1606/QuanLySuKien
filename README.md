@@ -1,31 +1,34 @@
 # EventApp – Ứng dụng quản lý sự kiện
-# Link bảng phân công công việc: 
-https://docs.google.com/spreadsheets/d/1Z5RuK3PEojDrAcqP5MCEOwZq8K6NWtkL/edit?usp=sharing&ouid=101868398609328138597&rtpof=true&sd=true
-# Link Figma: https://www.figma.com/design/EyOoqMDriwl6GClS2xBSlQ/Untitled?node-id=0-1&t=Sme17LHpOlXK4oAn-1
-# Link Báo cáo BTL: https://1drv.ms/w/c/a285388a2c142c54/IQDaOZcNHeoQT6UhNLrMxYx7AZ8iwTPtJuljO7pRU5qmp0U?e=1d8xtg
-# LINK VIDEO:
-https://www.image2url.com/r2/default/videos/1793945579314-2237c3cf-dec5-4489-87dd-e3cce70f1024.mp4
-# LINK VIDEO DEMO: https://www.image2url.com/r2/default/videos/1794295069980-159e01a1-b7c0-428f-8cf8-0671a00f3be8.mp4
-# EventApp – Ứng dụng quản lý sự kiện (React Native + Expo + axios mock API + Google AdMob)
-Ứng dụng di động quản lý và tham gia sự kiện, dành cho 3 vai trò: **Người tham gia**, **Ban tổ chức** và **Admin**.
-Toàn bộ dữ liệu chạy bằng **mock API** (axios + adapter giả lập), không cần backend. Ứng dụng đã tích hợp
-**Google AdMob**, lưu dữ liệu bền trên máy, nhắc lịch, thêm sự kiện vào lịch điện thoại và hỗ trợ **Tiếng Việt / English**.
+
+## Tài liệu và liên kết dự án
+
+- **Bảng phân công công việc:** [Google Sheets](https://docs.google.com/spreadsheets/d/1Z5RuK3PEojDrAcqP5MCEOwZq8K6NWtkL/edit?usp=sharing&ouid=101868398609328138597&rtpof=true&sd=true)
+- **Thiết kế giao diện:** [Figma](https://www.figma.com/design/EyOoqMDriwl6GClS2xBSlQ/Untitled?node-id=0-1&t=Sme17LHpOlXK4oAn-1)
+- **Báo cáo bài tập lớn:** [OneDrive](https://1drv.ms/w/c/a285388a2c142c54/IQDaOZcNHeoQT6UhNLrMxYx7AZ8iwTPtJuljO7pRU5qmp0U?e=1d8xtg)
+- **Video dự án:** [Xem video](https://www.image2url.com/r2/default/videos/1793945579314-2237c3cf-dec5-4489-87dd-e3cce70f1024.mp4)
+- **Video demo:** [Xem demo](https://www.image2url.com/r2/default/videos/1794295069980-159e01a1-b7c0-428f-8cf8-0671a00f3be8.mp4)
+
+Ứng dụng quản lý và tham gia sự kiện dành cho 3 vai trò: **Sinh viên**, **Ban tổ chức** và **Admin**.
+Ứng dụng hiện dùng **mock API** (axios + adapter giả lập), không cần backend để chạy thử. Các tính năng chính gồm
+đăng ký sự kiện miễn phí theo khoa/khóa, quản lý hồ sơ sinh viên, vé QR, điểm danh, thông báo nhắc lịch,
+Google AdMob và giao diện **Tiếng Việt / English**.
 
 ## Mục lục
 
 1. [Công nghệ](#công-nghệ)
 2. [Cài đặt và chạy dự án](#cài-đặt-và-chạy-dự-án)
-3. [Tài khoản thử nghiệm](#tài-khoản-thử-nghiệm-mật-khẩu-123456)
-4. [Chức năng](#chức-năng)
-5. [Quảng cáo Google AdMob](#quảng-cáo-google-admob)
-6. [Lưu dữ liệu bền](#lưu-dữ-liệu-bền)
-7. [Ảnh bìa, thêm vào lịch, nhắc lịch](#ảnh-bìa-thêm-vào-lịch-nhắc-lịch)
-8. [Đa ngôn ngữ](#đa-ngôn-ngữ)
-9. [Cấu trúc thư mục](#cấu-trúc-thư-mục)
-10. [Nối backend thật](#nối-backend-thật)
-11. [Làm việc nhóm với Git](#làm-việc-nhóm-với-git)
-12. [Xử lý sự cố](#xử-lý-sự-cố)
-13. [Chưa có và hướng phát triển](#chưa-có-và-hướng-phát-triển)
+3. [Lệnh phát triển và kiểm tra](#lệnh-phát-triển-và-kiểm-tra)
+4. [Tài khoản thử nghiệm](#tài-khoản-thử-nghiệm-mật-khẩu-123456)
+5. [Chức năng](#chức-năng)
+6. [Quảng cáo Google AdMob](#quảng-cáo-google-admob)
+7. [Lưu dữ liệu mock](#lưu-dữ-liệu-mock)
+8. [Ảnh bìa, thêm vào lịch, nhắc lịch](#ảnh-bìa-thêm-vào-lịch-nhắc-lịch)
+9. [Đa ngôn ngữ](#đa-ngôn-ngữ)
+10. [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+11. [Nối backend thật](#nối-backend-thật)
+12. [Làm việc nhóm với Git](#làm-việc-nhóm-với-git)
+13. [Xử lý sự cố](#xử-lý-sự-cố)
+14. [Chưa có và hướng phát triển](#chưa-có-và-hướng-phát-triển)
 
 ## Công nghệ
 
@@ -35,6 +38,7 @@ Toàn bộ dữ liệu chạy bằng **mock API** (axios + adapter giả lập),
 | Điều hướng | Expo Router (theo cấu trúc thư mục)                                                                                                                       |
 | Dữ liệu    | axios + mock adapter, Zustand (phiên đăng nhập, ngôn ngữ)                                                                                                 |
 | Lưu trữ    | `expo-secure-store` (phiên, ngôn ngữ), `expo-file-system` (dữ liệu mock)                                                                                  |
+| Giao diện  | `expo-image`, `expo-linear-gradient`, Google Fonts (Inter, Plus Jakarta Sans)                                                                             |
 | Tính năng  | `expo-camera` (quét QR), `react-native-qrcode-svg` (vé), `expo-image-picker` (ảnh bìa), `expo-calendar` (thêm vào lịch), `expo-notifications` (nhắc lịch) |
 | Quảng cáo  | `react-native-google-mobile-ads` (AdMob)                                                                                                                  |
 
@@ -46,26 +50,28 @@ Toàn bộ dữ liệu chạy bằng **mock API** (axios + adapter giả lập),
 - Tài khoản **Expo** miễn phí tại https://expo.dev (để build bản chạy trên điện thoại).
 - Điện thoại **Android** (hoặc trình duyệt nếu chỉ chạy web).
 - Ổ đĩa còn trống tối thiểu 3 đến 5 GB cho `node_modules` và bộ nhớ đệm.
+- Bản development build cần có **Expo Dev Client**; Expo Go không hỗ trợ đầy đủ các module native của dự án.
 
 ### Bước 1: Cài thư viện
 
 ```powershell
-cd D:\QuanLySuKien-main\QuanLySuKien-main
-npm install
+npm ci
 ```
+
+Mở PowerShell tại thư mục dự án trước khi chạy lệnh.
 
 ### Bước 2: Chọn cách chạy
 
 Dự án dùng thư viện native (AdMob, chọn ảnh, lịch, thông báo) nên **không chạy được trên Expo Go**. Có hai cách:
 
-#### Cách A: Chạy trên web (nhanh, để sửa giao diện và logic)
+#### Cách A: Chạy trên web
 
 ```powershell
-npx expo start
+npm run web
 ```
 
-Nhấn `w` để mở trình duyệt. Trên web: không có quảng cáo, nhắc lịch và chọn ảnh từ thư viện (vẫn dán link ảnh được). Nút "Thêm vào lịch" mở Google Calendar.
-Nếu gặp lỗi cache: `npx expo start -c`.
+Web phù hợp để xem giao diện và thử các luồng mock. AdMob và chọn ảnh từ thư viện không khả dụng; nhắc lịch cục bộ không thay thế được push notification. Nút **Thêm vào lịch** mở Google Calendar.
+Nếu gặp lỗi cache, dừng server rồi chạy `npx expo start -c`.
 
 #### Cách B: Chạy trên điện thoại Android (đầy đủ tính năng)
 
@@ -76,15 +82,10 @@ npx eas-cli login
 npx eas-cli build --profile development --platform android
 ```
 
-Khi được hỏi:
+Lệnh build dùng project EAS đã liên kết trong `app.json`. Nếu đây là lần đầu thiết lập EAS cho một project khác, đăng nhập tài khoản Expo của bạn và chạy `npx eas-cli init` để liên kết project trước khi build. Không chia sẻ keystore hoặc thông tin đăng nhập.
 
-- Tạo git repository: chọn **yes**.
-- Cài `expo-dev-client`: chọn **y**.
-- Tài khoản sở hữu project: chọn tài khoản **Personal**.
-- Tạo Android Keystore: chọn **Yes**.
-- Install and run on an emulator: chọn **n** (nếu chọn yes sẽ cố tải file về máy và có thể báo `ENOSPC`).
-
-Build chạy trên máy chủ Expo, thường mất 10 đến 20 phút (bước `Run gradlew` lâu nhất). Có thể đóng terminal, build vẫn tiếp tục. Theo dõi tại expo.dev, mục **Projects → EventApp → Builds**.
+Build chạy trên máy chủ Expo; theo dõi tiến trình tại expo.dev trong mục **Projects → EventApp → Builds**. Profile `development` tạo bản cài nội bộ có Dev Client.
+Nếu CLI hỏi có cài/chạy build trên emulator ngay không, chọn **No** để tránh tải file build về máy; có thể tải APK từ trang build bằng điện thoại.
 
 Xong build:
 
@@ -124,15 +125,29 @@ $env:TMP = "D:\temp"
 
 Hai biến `TEMP` và `TMP` chỉ có hiệu lực trong cửa sổ PowerShell đang mở, mở cửa sổ mới phải đặt lại.
 
+## Lệnh phát triển và kiểm tra
+
+| Mục đích                                   | Lệnh                          |
+| ------------------------------------------ | ----------------------------- |
+| Mở Expo development server                 | `npm start`                   |
+| Chạy web                                   | `npm run web`                 |
+| Mở trên Android emulator đã cài Dev Client | `npm run android`             |
+| Mở trên iOS simulator (macOS)              | `npm run ios`                 |
+| Kiểm tra TypeScript                        | `npx tsc --noEmit`            |
+| Xóa cache Metro và khởi động lại           | `npx expo start -c`           |
+| Chạy server cho điện thoại dùng Dev Client | `npx expo start --dev-client` |
+
+`npm run android` và `npm run ios` khởi động Metro rồi mở ứng dụng trên thiết bị tương ứng; chúng không tự tạo file cài đặt. Muốn tạo bản cài Android, xem phần [Cài đặt và chạy dự án](#cài-đặt-và-chạy-dự-án).
+
 ## Tài khoản thử nghiệm (mật khẩu `123456`)
 
-| Vai trò        | Email                        |
-| -------------- | ---------------------------- |
-| Người tham gia | an@test.com, binh@test.com   |
-| Ban tổ chức    | org@test.com, music@test.com |
-| Admin          | admin@test.com               |
+| Vai trò     | Email                                                           |
+| ----------- | --------------------------------------------------------------- |
+| Sinh viên   | `an@st.cmc.edu.vn`, `binh@st.cmc.edu.vn`, `cuong@st.cmc.edu.vn` |
+| Ban tổ chức | `org@test.com`, `music@test.com`                                |
+| Admin       | `admin@test.com`                                                |
 
-Màn hình đăng nhập có sẵn nút điền nhanh.
+Màn hình đăng nhập có nút điền nhanh cho tài khoản mẫu. Sinh viên mới phải đăng ký bằng email có đuôi `@st.cmc.edu.vn` và nhập mã sinh viên, khoa, lớp, khóa. Mock API chỉ kiểm tra định dạng email, không gửi email xác minh; không dùng dữ liệu/tài khoản demo cho môi trường production. Tài khoản Ban tổ chức/Admin là dữ liệu demo, không dùng luồng đăng ký sinh viên để tạo các vai trò này.
 
 ## Chức năng
 
@@ -145,11 +160,12 @@ Màn hình đăng nhập có sẵn nút điền nhanh.
 - Vé điện tử có mã QR.
 - Hồ sơ: sửa thông tin, đổi mật khẩu, đổi ngôn ngữ, thông báo của tôi.
 
-### Người tham gia
+### Sinh viên
 
 - **Khám phá:** sự kiện nổi bật, lọc theo danh mục.
-- **Tìm kiếm** (không phân biệt dấu) kèm bộ lọc: danh mục, giá (mọi giá, miễn phí, có phí), thời gian (hôm nay, tuần này, tháng này), khu vực.
-- **Đăng ký và hủy đăng ký**: báo lỗi khi hết chỗ, cảnh báo trùng lịch (cho phép đăng ký tiếp nếu xác nhận). Đã điểm danh thì không hủy được.
+- **Hồ sơ sinh viên:** mã sinh viên, khoa, lớp, khóa; mã sinh viên không thể tự sửa sau khi đăng ký.
+- **Tìm kiếm** (không phân biệt dấu) kèm bộ lọc danh mục, thời gian, khu vực và sự kiện dành cho hồ sơ của mình.
+- **Đăng ký và hủy đăng ký:** sự kiện hiện đều miễn phí; đối tượng có thể giới hạn theo khoa/khóa. Có cảnh báo hết chỗ và trùng lịch; đã điểm danh thì không hủy được.
 - **Yêu thích** sự kiện.
 - **Lịch của tôi** gồm 3 nhóm: Sắp tới, Đã qua, Yêu thích.
 - **Thêm vào lịch điện thoại** và **nhắc lịch** cho sự kiện đã đăng ký.
@@ -157,8 +173,9 @@ Màn hình đăng nhập có sẵn nút điền nhanh.
 
 ### Ban tổ chức
 
-- Tạo và sửa sự kiện bằng form, **chọn ảnh bìa từ thư viện**, lưu nháp, gửi duyệt, xem lý do bị từ chối rồi gửi lại, hủy sự kiện.
-- Danh sách người đăng ký của từng sự kiện, **xuất CSV**, gửi thông báo cho người đã đăng ký.
+- Tạo và sửa sự kiện bằng form: chọn đơn vị tổ chức, danh mục, sức chứa, đối tượng theo khoa/khóa; sự kiện có thể mở cho cả trường.
+- **Chọn ảnh bìa từ thư viện**, lưu nháp, gửi duyệt, xem lý do bị từ chối rồi gửi lại, hủy sự kiện.
+- Xem danh sách người đăng ký kèm thông tin sinh viên và gửi thông báo cho người đã đăng ký.
 - **Quét QR điểm danh** bằng camera hoặc nhập mã thủ công, chặn quét trùng.
 - Thống kê đăng ký và điểm danh theo từng sự kiện.
 
@@ -167,7 +184,9 @@ Màn hình đăng nhập có sẵn nút điền nhanh.
 - Dashboard thống kê và hoạt động gần đây.
 - Duyệt, từ chối (bắt buộc nhập lý do), ẩn, bỏ ẩn sự kiện.
 - Quản lý danh mục: thêm, đổi tên, bật/tắt, xóa (có kiểm tra ràng buộc).
-- Quản lý người dùng: tìm kiếm, đổi vai trò, khóa/mở khóa, duyệt yêu cầu làm Ban tổ chức.
+- Quản lý khoa và đơn vị tổ chức: thêm, sửa, bật/tắt; kiểm tra dữ liệu đang được hồ sơ hoặc sự kiện sử dụng.
+- Quản lý người dùng: tìm kiếm theo tên, email, mã sinh viên, lớp hoặc khoa; đổi vai trò, khóa/mở khóa, duyệt yêu cầu làm Ban tổ chức.
+- Quản lý sinh viên: lọc theo khoa/khóa, xem số lượt đăng ký, điểm danh và lịch sử tham gia.
 - Xử lý báo cáo vi phạm: đổi trạng thái, mức độ, ẩn sự kiện.
 - Gửi thông báo hệ thống và xem lịch sử gửi.
 
@@ -251,12 +270,12 @@ Hiện ứng dụng dùng **ID test của Google**. Trong chế độ dev (`__DE
 
 ## Lưu dữ liệu bền
 
-Dữ liệu mock không còn mất khi đóng mở app. Sau mỗi thao tác làm đổi dữ liệu (đăng ký sự kiện, tạo sự kiện, duyệt, đổi hồ sơ...), app ghi toàn bộ dữ liệu ra một file JSON trong bộ nhớ máy (trên web là `localStorage`), và nạp lại khi mở app.
+Dữ liệu mock được lưu riêng trên từng thiết bị. Sau mỗi thao tác làm đổi dữ liệu (đăng ký sự kiện, tạo sự kiện, duyệt, đổi hồ sơ...), app ghi dữ liệu ra file JSON trong bộ nhớ app (trên web là `localStorage`) và nạp lại khi mở app. Dữ liệu không đồng bộ giữa thiết bị hoặc người dùng; xóa dữ liệu ứng dụng/trình duyệt sẽ xóa bản mock đã lưu.
 
 - Khi app xuống nền, dữ liệu được ghi ngay.
 - Bộ đếm id cũng được lưu để id mới không trùng id cũ.
 - Lỗi đọc/ghi được bỏ qua: nếu không lưu được thì app dùng dữ liệu mẫu như ban đầu.
-- Nếu đổi cấu trúc dữ liệu trong `src/api/mock/db.ts`, tăng hằng số `VERSION` trong `src/api/mock/persist.ts` để bỏ bản lưu cũ.
+- Nếu đổi cấu trúc dữ liệu trong `src/api/mock/db.ts`, tăng hằng số `VERSION` trong `src/api/mock/persist.ts`. Bản lưu có phiên bản cũ sẽ bị bỏ qua và app khởi tạo lại dữ liệu mẫu; thao tác này có thể làm mất dữ liệu mock cục bộ.
 
 **Quay về dữ liệu mẫu ban đầu:** Cài đặt Android → Ứng dụng → EventApp → Bộ nhớ → Xóa dữ liệu. Lưu ý ngày của sự kiện mẫu tính theo ngày mở app lần đầu, nên sau vài ngày một số sự kiện mẫu sẽ thành "đã qua".
 
@@ -285,7 +304,7 @@ Trong form tạo/sửa sự kiện, Ban tổ chức bấm **Chọn ảnh từ th
 
 File chính: `src/utils/reminders.ts`, `src/components/ReminderBridge.tsx`.
 
-**Cách thử nhắc lịch nhanh:** tạo sự kiện bắt đầu sau khoảng 1 giờ 5 phút bằng `org@test.com`, gửi duyệt; duyệt bằng `admin@test.com`; đăng ký bằng `an@test.com` và cho phép thông báo. Khoảng 5 phút sau thông báo "Diễn ra sau 1 giờ nữa" sẽ hiện.
+**Cách thử nhắc lịch nhanh:** tạo sự kiện bắt đầu sau khoảng 1 giờ 5 phút bằng `org@test.com`, gửi duyệt; duyệt bằng `admin@test.com`; đăng ký bằng `an@st.cmc.edu.vn` và cho phép thông báo. Khoảng 5 phút sau thông báo "Diễn ra sau 1 giờ nữa" sẽ hiện.
 
 ## Đa ngôn ngữ
 
@@ -335,11 +354,12 @@ src/
 │   ├── (auth)/          Đăng nhập, đăng ký, quên mật khẩu
 │   ├── attendee/(tabs)/ Khu Người tham gia
 │   ├── organizer/       Khu Ban tổ chức (tabs, event/[id], form)
-│   ├── admin/           Khu Admin (tabs, categories, broadcast)
+│   ├── admin/           Khu Admin (tabs, categories, faculties, organizations, students, broadcast)
+│   │   └── student/[id] Lịch sử tham gia của một sinh viên
 │   ├── event/[id].tsx   Chi tiết sự kiện (dùng chung)
 │   └── ticket/[id].tsx  Vé điện tử QR
 ├── api/
-│   ├── config.ts        USE_MOCK và BASE_URL
+│   ├── config.ts        USE_MOCK, BASE_URL và domain email trường
 │   ├── client.ts        axios instance, interceptor token và lỗi
 │   ├── services.ts      Các hàm gọi API theo vai trò
 │   └── mock/            db.ts (dữ liệu), routes.ts (endpoint), adapter.ts, persist.ts (lưu bền)
@@ -350,7 +370,7 @@ src/
 ├── i18n/                index.ts (bộ dịch, lưu ngôn ngữ), en.ts (từ điển tiếng Anh)
 ├── store/authStore.ts   Zustand: phiên đăng nhập
 ├── types/
-└── utils/               format, dialog, storage, ads, calendar, reminders, pickImage
+└── utils/               format, dialog, storage, ads, calendar, reminders, pickImage, student
 ```
 
 Các file có đuôi `.web.ts` / `.web.tsx` là bản dành riêng cho web (thường để rỗng khi tính năng chỉ có trên điện thoại).
@@ -359,23 +379,27 @@ Phân quyền: mỗi khu có `_layout.tsx` kiểm tra vai trò và chuyển hư�
 
 ## Nối backend thật
 
-1. Mở `src/api/config.ts`, đặt `USE_MOCK = false` và `BASE_URL` là địa chỉ server (dùng IP máy tính, không dùng `localhost` khi thử trên điện thoại).
-2. Backend cần cung cấp các endpoint giống `src/api/mock/routes.ts` (danh sách trong `services.ts`). Không phải sửa màn hình nào.
-3. Backend phải tự kiểm tra vai trò ở mỗi API, vì ẩn giao diện không đủ bảo mật.
-4. Khi có backend thật, phần lưu dữ liệu bền (`persist.ts`) không còn cần thiết.
+1. Triển khai backend và kiểm thử các API tương thích với `src/api/mock/routes.ts`; danh sách request và kiểu dữ liệu nằm trong `src/api/services.ts` và `src/types/index.ts`.
+2. Trong `src/api/config.ts`, đặt `USE_MOCK = false` và cấu hình `BASE_URL` tới API. Khi thử trên điện thoại, dùng địa chỉ IP có thể truy cập từ điện thoại, không dùng `localhost`.
+3. Backend cần lưu bền user, hồ sơ sinh viên, khoa, đơn vị tổ chức, sự kiện, đăng ký, điểm danh, thông báo và báo cáo. Cần hỗ trợ lọc sự kiện theo khoa/khóa và lịch sử tham gia của sinh viên.
+4. Backend phải tự xác thực token, phân quyền ở từng endpoint, kiểm tra dữ liệu đầu vào và quyền truy cập đối tượng; kiểm tra ở giao diện không thay thế được bảo mật phía server.
+5. Nếu yêu cầu xác minh email trường hoặc chống giả mạo mã sinh viên, triển khai xác minh ở backend. Kiểm tra đuôi email trong mock API không chứng minh người đăng ký sở hữu địa chỉ đó.
+6. Sau khi chuyển sang backend, rà soát `src/api/mock/persist.ts` và bỏ adapter/lưu mock nếu không còn dùng.
 
 ## Làm việc nhóm với Git
 
-Phần quảng cáo và các nâng cấp gần đây nên làm trên nhánh riêng, không đẩy thẳng lên nhánh chính của nhóm:
+Tạo nhánh riêng cho mỗi thay đổi, xem lại diff trước khi commit và push:
 
 ```powershell
-git checkout -b feature/admob
-git add .
-git commit -m "Mô tả thay đổi"
-git push -u origin feature/admob
+git switch -c feature/ten-tinh-nang
+git status
+git add -A
+git diff --cached
+git commit -m "Mo ta thay doi"
+git push -u origin feature/ten-tinh-nang
 ```
 
-Sau đó tạo Pull Request trên GitHub để cả nhóm xem trước khi merge.
+Sau đó tạo Pull Request trên GitHub để xem xét trước khi merge. Nếu commit đã có nhưng chưa push, xem các file trong commit bằng `git show --stat --oneline HEAD`.
 
 Lưu ý khi chia sẻ dự án:
 
@@ -392,7 +416,7 @@ Lưu ý khi chia sẻ dự án:
 | Gõ `eas` báo không nhận ra lệnh                                                | Dùng `npx eas-cli ...`, hoặc thêm `D:\npm-global` vào PATH                                                         |
 | Build EAS xong rồi báo `ENOSPC`                                                | Do chọn yes ở câu hỏi chạy trên emulator. Build vẫn ổn, tải `.apk` từ link build bằng điện thoại. Lần sau chọn `n` |
 | Màn hình trắng khi mở app                                                      | Chạy lại `npx expo start --dev-client --tunnel -c`, hoặc lắc máy chọn Reload và xem lỗi trong terminal             |
-| Báo thiếu module `expo-image-picker`, `expo-calendar`, `expo-notifications`... | Chưa cài thư viện hoặc chưa cài `.apk` mới. Chạy `npx expo install ...`, build lại và cài lại                      |
+| Báo thiếu module `expo-image-picker`, `expo-calendar`, `expo-notifications`... | Cài dependency bằng `npm ci`; nếu vừa thêm module native thì build lại và cài APK mới                              |
 | Mở bằng Expo Go bị lỗi module native                                           | Bình thường. Dùng bản development build, hoặc chạy web                                                             |
 | Không thấy quảng cáo                                                           | Phải dùng bản build EAS (không phải Expo Go), điện thoại có mạng, đợi vài giây cho quảng cáo nạp                   |
 | Chuyển trang mà không có quảng cáo toàn màn hình                               | Bình thường nếu chưa đủ 3 phút kể từ lần hiện trước, hoặc quảng cáo chưa nạp xong                                  |
@@ -400,10 +424,12 @@ Lưu ý khi chia sẻ dự án:
 | Không nhận được thông báo nhắc                                                 | Kiểm tra quyền thông báo của app và mục "Nhắc lịch trước sự kiện" trong Cá nhân đang bật                           |
 | Điện thoại không tìm thấy máy tính                                             | Cùng Wi-Fi, cho Node.js qua tường lửa Windows, hoặc dùng `--tunnel`                                                |
 | Chọn EN nhưng một số chữ vẫn tiếng Việt                                        | Màn hình đó chưa được dịch (xem bảng trạng thái dịch)                                                              |
+| Không đăng ký được tài khoản sinh viên                                         | Dùng email kết thúc bằng `@st.cmc.edu.vn`, nhập đủ mã sinh viên, khoa, lớp và khóa; kiểm tra email/mã có bị trùng  |
+| Không đăng ký được một sự kiện                                                 | Kiểm tra hồ sơ sinh viên đã đủ thông tin, đối tượng sự kiện có bao gồm khoa/khóa của bạn và sự kiện còn chỗ        |
 | Lỗi cache Metro                                                                | `npx expo start -c`                                                                                                |
 | VS Code báo `INVALID_PLUGIN_IMPORT` trong `app.json`                           | Cảnh báo của tiện ích Expo Tools trong trình soạn thảo, bỏ qua nếu build vẫn chạy                                  |
 | Build EAS có cảnh báo vàng ở `Run expo doctor`                                 | Chỉ là ghi chú kiểm tra, không làm build thất bại. Bấm vào biểu tượng bong bóng để đọc nội dung                    |
-| `npm audit` báo vulnerabilities                                                | Bỏ qua, không chạy `npm audit fix --force` vì có thể làm hỏng phiên bản gói                                        |
+| `npm audit` báo vulnerabilities                                                | Xem package và mức độ ảnh hưởng trước khi cập nhật; tránh `npm audit fix --force` nếu chưa đánh giá tương thích    |
 
 ## Chưa có và hướng phát triển
 
@@ -413,25 +439,3 @@ Lưu ý khi chia sẻ dự án:
 - Điểm danh khi mất mạng (lưu tạm rồi đồng bộ sau).
 - Nút "Khôi phục dữ liệu mẫu" ngay trong app.
 - Kiểm thử tự động cho logic đăng ký, trùng lịch và điểm danh.
-| Triệu chứng | Cách xử lý |
-|---|---|
-| `ENOSPC: no space left on device` khi cài | Chuyển cache sang ổ D: `npm config set cache D:\npm-cache`, và đặt `$env:TEMP = "D:\temp"`, `$env:TMP = "D:\temp"` |
-| Lỗi `EPERM` khi cài, `node_modules` hỏng | Đóng VS Code, xóa bằng `cmd /c rmdir /s /q node_modules` rồi `npm install` lại |
-| Gõ `eas` báo không nhận ra lệnh | Dùng `npx eas-cli ...`, hoặc thêm `D:\npm-global` vào PATH |
-| Mở bằng Expo Go bị lỗi module native | Bình thường, AdMob không chạy trên Expo Go. Dùng bản development build hoặc chạy web |
-| Không thấy quảng cáo | Đảm bảo đang dùng bản build EAS, điện thoại có mạng, đợi vài giây cho quảng cáo nạp |
-| Bấm nút mà chuyển trang ngay, không có quảng cáo | Bình thường nếu chưa đủ 3 phút kể từ lần hiện trước, hoặc quảng cáo chưa nạp xong |
-| Banner trắng hoặc trống | Thường do chưa nạp được quảng cáo (mạng yếu). Đợi hoặc mở lại app |
-| Điện thoại không tìm thấy máy tính | Kiểm tra cùng Wi-Fi, tắt tường lửa chặn, hoặc dùng `--tunnel` |
-| Lỗi cache Metro | `npx expo start -c` |
-| VS Code báo `INVALID_PLUGIN_IMPORT` trong `app.json` | Cảnh báo của tiện ích Expo Tools trong trình soạn thảo, có thể bỏ qua nếu build vẫn chạy |
-| `npm audit` báo 8 vulnerabilities | Bỏ qua, không chạy `npm audit fix --force` vì có thể làm hỏng phiên bản gói |
-
-Lưu ý thêm:
-- `google-services.json` **không cần** cho AdMob. Chỉ cần khi dùng Firebase (thông báo đẩy, đăng nhập Google...).
-- Khi phát hành lên Google Play, nên khai báo việc dùng quảng cáo trong mục **Data safety** và **App content** của Play Console.
-
-## Chưa có (có thể làm tiếp)
-
-Nhắc lịch bằng push notification (`expo-notifications`), lịch dạng tháng/tuần, chọn ảnh từ thư viện,
-thanh toán vé có phí, đánh giá sau sự kiện, quản lý địa điểm riêng.
