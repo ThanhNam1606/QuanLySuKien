@@ -1,4 +1,4 @@
-# Hệ thống quản lý sự kiện (Nhóm 7 - 24IT2, ĐH CMC)
+# QuanLySuKien — Hệ thống quản lý sự kiện (Nhóm 7 - 24IT2, ĐH CMC)
 
 Backend Java 25 · Spring Boot 3.5 · Spring Data JPA · Spring Security + JWT · ZXing (QR) · Apache POI · Swagger.
 
