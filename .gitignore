@@ -1,0 +1,6 @@
+target/
+.vs/
+.idea/
+*.iml
+.vscode/
+.env
